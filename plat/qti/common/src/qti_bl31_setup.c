@@ -69,6 +69,10 @@ void bl31_early_platform_setup(u_register_t from_bl2,
 		qti_console_uart_register(&g_qti_console_uart,
 					  console_base);
 
+	if (QTI_RUNTIME_UART)
+		console_set_scope(&g_qti_console_uart, CONSOLE_FLAG_RUNTIME |
+				  CONSOLE_FLAG_BOOT | CONSOLE_FLAG_CRASH);
+
 	/*
 	 * Tell BL31 where the non-trusted software image
 	 * is located and the entry state information

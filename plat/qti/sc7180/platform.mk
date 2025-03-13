@@ -19,6 +19,10 @@ HW_ASSISTED_COHERENCY		:=	1
 # Disable the PSCI platform compatibility layer
 ENABLE_PLAT_COMPAT		:=	0
 
+# Set to 1 on the command line to keep using UART after early boot.
+# Requires reserving the UART and related clocks inside the normal world.
+QTI_RUNTIME_UART		:=	0
+
 #Enable errata for cortex_a55 and cortex_a76
 ERRATA_A55_1530923 		:= 	1
 ERRATA_A76_1165522 		:= 	1
@@ -35,6 +39,7 @@ RESET_TO_BL31			:=	0
 QTI_SDI_BUILD := 0
 $(eval $(call assert_boolean,QTI_SDI_BUILD))
 $(eval $(call add_define,QTI_SDI_BUILD))
+$(eval $(call add_define,QTI_RUNTIME_UART))
 
 #disable CTX_INCLUDE_AARCH32_REGS to support sc7180 gold cores
 override CTX_INCLUDE_AARCH32_REGS	:=	0

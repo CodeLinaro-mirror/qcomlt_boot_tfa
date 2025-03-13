@@ -16,6 +16,10 @@ USE_COHERENT_MEM					:=	0
 WARMBOOT_ENABLE_DCACHE_EARLY	:=	1
 HW_ASSISTED_COHERENCY			:=	1
 
+# Set to 1 on the command line to keep using UART after early boot.
+# Requires reserving the UART and related clocks inside the normal world.
+QTI_RUNTIME_UART		:=	0
+
 # Enable errata configs for cortex_a76 and cortex_a55
 # QCS615 CPU core revisions are r1p0
 ERRATA_A55_1221012				:=	1
@@ -49,6 +53,7 @@ RESET_TO_BL31						:=	0
 QTI_SDI_BUILD						:=	0
 $(eval $(call assert_boolean,QTI_SDI_BUILD))
 $(eval $(call add_define,QTI_SDI_BUILD))
+$(eval $(call add_define,QTI_RUNTIME_UART))
 
 #disable CTX_INCLUDE_AARCH32_REGS to support QCS615 gold cores
 override CTX_INCLUDE_AARCH32_REGS	:=	0
