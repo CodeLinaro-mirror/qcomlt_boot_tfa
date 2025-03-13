@@ -590,15 +590,7 @@ static int32_t opteed_handle_smc_load(uint64_t data_size, uint32_t data_pa)
 }
 #endif  /* OPTEE_ALLOW_SMC_LOAD */
 
-/*******************************************************************************
- * This function is responsible for handling all SMCs in the Trusted OS/App
- * range from the non-secure state as defined in the SMC Calling Convention
- * Document. It is also responsible for communicating with the Secure
- * payload to delegate work and return results back to the non-secure
- * state. Lastly it will also return any information that OPTEE needs to do
- * the work assigned to it.
- ******************************************************************************/
-static uintptr_t opteed_smc_handler(uint32_t smc_fid,
+uintptr_t opteed_smc_handler(uint32_t smc_fid,
 			 u_register_t x1,
 			 u_register_t x2,
 			 u_register_t x3,
