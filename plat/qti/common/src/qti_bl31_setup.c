@@ -135,6 +135,8 @@ entry_point_info_t *bl31_plat_get_next_image_ep_info(uint32_t type)
 	}
 }
 
+#define CPU_CNTFRQ_DEFAULT 19200000
+
 /*******************************************************************************
  * This function is used by the architecture setup code to retrieve the counter
  * frequency for the CPU's generic timer. This value will be programmed into the
@@ -145,6 +147,8 @@ entry_point_info_t *bl31_plat_get_next_image_ep_info(uint32_t type)
  ******************************************************************************/
 unsigned int plat_get_syscnt_freq2(void)
 {
-	assert(g_qti_cpu_cntfrq != 0);
+	/* This may not be set when launched from non-coreboot */
+	if (g_qti_cpu_cntfrq == 0)
+		g_qti_cpu_cntfrq = CPU_CNTFRQ_DEFAULT;
 	return g_qti_cpu_cntfrq;
 }
