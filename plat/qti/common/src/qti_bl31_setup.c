@@ -104,11 +104,40 @@ void bl31_plat_arch_setup(void)
 	enable_mmu_el3(0);
 }
 
+struct RGPartitionRangeType {
+	uint32_t rg_num;
+	uintptr_t start_addr;
+	uintptr_t end_addr;
+};
+
+struct xpuInstanceType {
+	uintptr_t xpu_base_addr;
+	uint64_t owner_arr_size;
+	void *rg_owner;
+	uint64_t part_range_arr_size;
+	struct RGPartitionRangeType *partition_range;
+	int xpu_id;
+	uint32_t flag;
+};
+
+extern struct xpuInstanceType msm_xpu_cfg[8];
+extern uint32_t msm_xpu_cfg_count;
+
 /*******************************************************************************
  * Perform any BL31 platform setup common to ARM standard platforms
  ******************************************************************************/
 void bl31_platform_setup(void)
 {
+#ifdef QTI_XPU_BYPASS
+	INFO("Bypassing all XPUs...\n");
+	for (int i = 0; i < msm_xpu_cfg_count; i++) {
+		struct xpuInstanceType *xpu = &msm_xpu_cfg[i];
+		for (int j = 0; j < xpu->part_range_arr_size; j++) {
+			xpu->partition_range[j].end_addr = xpu->partition_range[j].start_addr = 0xffffffff;
+		}
+	}
+#endif
+
 	generic_delay_timer_init();
 	/* Initialize the GIC driver, CPU and distributor interfaces */
 	plat_qti_gic_driver_init();
