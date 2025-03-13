@@ -22,6 +22,8 @@
 #include <qti_secure_io_cfg.h>
 #include <qtiseclib_interface.h>
 
+#include <services/opteed_svc.h>
+
 /*
  * SIP service - SMC function IDs for SiP Service queries
  *
@@ -55,6 +57,8 @@
 #define QTI_VM_LAST				U(44)
 #define SIZE4K					U(0x1000)
 #define QTI_VM_MAX_LIST_SIZE			U(0x20)
+
+#define SMC_SVC_PIL 0x02
 
 #define	FUNCID_OEN_NUM_MASK	((FUNCID_OEN_MASK << FUNCID_OEN_SHIFT)\
 				|(FUNCID_NUM_MASK << FUNCID_NUM_SHIFT))
@@ -342,7 +346,12 @@ static uintptr_t qti_sip_handler(uint32_t smc_fid,
 			if (qti_check_syscall_availability(x2) == true) {
 				SMC_RET2(handle, QTI_SIP_SUCCESS, 1);
 			} else {
+#if defined(SPD_opteed)
+				/* OP-TEE might support the call */
+				break;
+#else
 				SMC_RET2(handle, QTI_SIP_SUCCESS, 0);
+#endif
 			}
 			break;
 		}
@@ -374,9 +383,26 @@ static uintptr_t qti_sip_handler(uint32_t smc_fid,
 		}
 	default:
 		{
+			/* Let OP-TEE handle unknown SMCs */
+#if defined(SPD_opteed)
+			break;
+#else
 			SMC_RET1(handle, QTI_SIP_NOT_SUPPORTED);
+#endif
 		}
 	}
+
+			/* OP-TEE might handle SMCs which we don't, pass the call over */
+#if defined(SPD_opteed)
+			/*
+			* Make sure it's a "fast" call since we can only
+			* override the fast handler on the op-tee side.
+			* FIXME: this is a bit of a hack...
+			*/
+			smc_fid = smc_fid | (1U << 31);
+			opteed_smc_handler(smc_fid, x1, x2, x3, x4, cookie, handle, flags);
+#endif
+
 	return (uintptr_t) handle;
 }
 
