@@ -43,3 +43,6 @@ QTISELIB for SC7180 is available at
 QTISELIB for SC7280 is available at
 `link <https://github.com/coreboot/qc_blobs/blob/master/sc7280/qtiseclib/libqtisec.a?raw=true>`__
 QTISECLIB for QCS615 is not available yet and currently compile with stubs only.
+
+The ``QTI_BL31_IN_PIMEM`` option needs to be enabled when building for the RB3 Gen 2 board. Unlike
+Chrome platforms this board loads TF-A into the Psuedo-IMEM region which is protected.

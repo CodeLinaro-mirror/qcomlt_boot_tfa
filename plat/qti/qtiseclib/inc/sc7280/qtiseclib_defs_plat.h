@@ -10,7 +10,11 @@
 #define QTISECLIB_PLAT_CLUSTER_COUNT	1
 #define QTISECLIB_PLAT_CORE_COUNT	8
 
+#if QTI_BL31_IN_PIMEM == 0
 #define BL31_BASE						0xC0000000
+#else
+#define BL31_BASE						0x1C00E000
+#endif
 #define BL31_SIZE						0x00100000
 
 /*----------------------------------------------------------------------------*/
